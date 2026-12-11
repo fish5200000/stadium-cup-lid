@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#8A1C33">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>愛我杯走 閃卡</title>
@@ -633,7 +630,7 @@ a.link{color:var(--wine);font-size:14px}
     <input type="tel" id="telInput" class="telin" inputmode="numeric" maxlength="12" placeholder="0912345678" autocomplete="tel">
     <button type="button" class="btn outline" id="loginTel" style="margin-top:10px">登入並收藏</button>
     <p class="loginerr" id="loginErr" aria-live="polite"></p>
-    <p class="sheettip">用手機號碼登入不會傳簡訊驗證碼，輸入號碼就能集點。</p>
+    <p class="sheettip">示範版：不會真的連到 LINE，也不會傳簡訊，紀錄只存在這支手機的瀏覽器裡。</p>
     <button type="button" class="sheetclose" id="loginClose">先不要</button>
   </div>
 </div>
@@ -807,7 +804,7 @@ a.link{color:var(--wine);font-size:14px}
   var today=tpeDay();
   /* 舊紀錄（只有杯蓋編號）換成「杯蓋編號|日期」 */
   Object.keys(LS.lids).forEach(function(k){if(k.indexOf('|')<0){var v=LS.lids[k];LS.lids[k+'|'+tpeDay(v.t)]=v;delete LS.lids[k];if(LS.votes[k]){LS.votes[k+'|'+tpeDay(v.t)]=LS.votes[k];delete LS.votes[k];}}});
-  function save(){try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}try{pushRemote();}catch(e){}}
+  function save(){try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}}
   function fnv(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
   function ck(n){var c=fnv('aiwo|'+n+'|cup').toString(36);c=('0000'+c).slice(-4);return c;}
   /* iPhone（Safari、LINE）常把舊分頁直接叫回來、或只改網址 # 後面不重新載入：遇到新的杯蓋碼、跨日或從快取回來，就整頁重新載入 */
@@ -822,6 +819,7 @@ a.link{color:var(--wine);font-size:14px}
   else if(/^#lid-/.test(location.hash||''))lidBad=true;
   if(lid){try{sessionStorage.setItem('aiwo-lid',lid);}catch(e){}}
   else if(!lidBad){try{lid=sessionStorage.getItem('aiwo-lid')||null;}catch(e){}}
+  /* 預覽用：沒有杯蓋碼時當成掃到杯蓋 No.0004 */if(!lid&&!lidBad)lid='0004';
   /* 一次性：示範杯蓋 No.0001–0012 今天的紀錄改成「今天還沒掃」，點數照留（每個瀏覽器只跑一次） */
   if(!LS.reset1117){var rn=0;Object.keys(LS.lids).forEach(function(k){var sn=parseInt(k.slice(0,4),10);if(sn>=1&&sn<=12&&k.slice(5)===today){var nk=k.slice(0,5)+'demo-'+today+'-'+(rn++);LS.lids[nk]=LS.lids[k];delete LS.lids[k];delete LS.votes[k];}});LS.reset1117=1;save();}
   function cardFor(serial){return pool[fnv('card|'+serial)%pool.length];}
@@ -971,10 +969,7 @@ a.link{color:var(--wine);font-size:14px}
     else if(!lid){claim.textContent='掃杯蓋上的 QR code 才能收藏';claim.className='btn done';claim.disabled=true;enter.hidden=false;enter.style.display='flex';claimNote.textContent='每片杯蓋都有自己的 QR code，掃了才能收藏、集點和投票。';}
   }
   claimUI();
-  /* ==== 登入設定：LIFF_ID 填了就是真的 LINE 登入；SHEET_API 填了就把點數存到 Google 試算表 ==== */
-  var LIFF_ID='2013126093-pkViRhMk';          /* LINE Developers 後台 LIFF 分頁的 LIFF ID，例如 2001234567-AbCdEfGh */
-  var SHEET_API='https://script.google.com/macros/s/AKfycbzXN9VzGAChlOC32y6n3DcRKztTOIWYOpfsg7KuisME0EzCgN88FyDXHqnBA9rgFBM/exec';        /* Google 試算表 Apps Script 部署後的網址（https://script.google.com/macros/s/…/exec） */
-  /* ---- 登入：LINE 用 LIFF；手機號碼直接輸入，不傳簡訊 ---- */
+  /* ---- 登入（示範版：不會真的連到 LINE、也不會傳簡訊） ---- */
   var loginSheet=document.getElementById('loginSheet'),acct=document.getElementById('acct');
   function acctUI(){
     acct.innerHTML='';
@@ -985,90 +980,32 @@ a.link{color:var(--wine);font-size:14px}
   acctUI();
   function openLogin(){loginSheet.hidden=false;document.getElementById('loginErr').textContent='';}
   function closeLogin(){loginSheet.hidden=true;}
-  function loginErr(t){document.getElementById('loginErr').textContent=t;}
-  function norm(o){o=o||{};o.lids=o.lids||{};o.votes=o.votes||{};o.redeemed=o.redeemed||{};o.balls=o.balls||[];o.bats=o.bats||[];return o;}
-  function loadLS(k){var o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){o={};}return norm(o);}
-  /* 兩份紀錄合併：收藏、投票、兌換取聯集，不會因為換手機少掉點數 */
-  function merge(a,b){a=norm(a);b=norm(b);
-    ['lids','votes','redeemed'].forEach(function(f){Object.keys(b[f]).forEach(function(k){if(!(k in a[f]))a[f][k]=b[f][k];});});
-    ['balls','bats'].forEach(function(f){b[f].forEach(function(x){if(a[f].indexOf(x)<0)a[f].push(x);});});return a;}
+  function loadLS(k){var o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){o={};}
+    o.lids=o.lids||{};o.votes=o.votes||{};o.redeemed=o.redeemed||{};o.balls=o.balls||[];o.bats=o.bats||[];return o;}
   function refresh(){claimed=!!(key&&LS.lids[key]);have=Object.keys(LS.lids).length;
     claim.textContent='收藏至棒球紀念館';claim.className='btn primary';claim.disabled=false;enter.hidden=true;enter.style.display='';
     claimNote.textContent='同一片杯蓋一天可以收藏一次，收藏就加 1 點。杯蓋會洗好再回到球場，下次掃到還能再集點。';
     claimUI();draw();renderMuseum();acctUI();}
-
-  /* ---- 雲端（Google 試算表）：一個帳號一列，存整份收藏紀錄 ---- */
-  var pushT=null;
-  function pullRemote(id){if(!SHEET_API)return Promise.resolve(null);
-    return fetch(SHEET_API+'?id='+encodeURIComponent(id)).then(function(r){return r.json();})
-      .then(function(j){return j&&j.data?JSON.parse(j.data):null;})
-      .catch(function(e){console.warn('讀取試算表紀錄失敗',e);return null;});}
-  function pushRemote(){if(!USER||!SHEET_API)return;clearTimeout(pushT);var u=USER,snap=JSON.stringify(LS);
-    pushT=setTimeout(function(){
-      /* text/plain 送出，Apps Script 才收得到（不會被瀏覽器擋） */
-      fetch(SHEET_API,{method:'POST',body:JSON.stringify({id:u.id,name:u.name,via:u.via,have:Object.keys(JSON.parse(snap).lids||{}).length,data:snap})})
-        .catch(function(e){console.warn('寫入試算表失敗',e);});
-    },400);}
-  function syncRemote(){if(!USER)return Promise.resolve();var id=USER.id;
-    return pullRemote(id).then(function(r){if(!USER||USER.id!==id)return;if(r){LS=merge(LS,r);try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}refresh();}pushRemote();});}
-
   function doLogin(u){
     var ak='aiwo-v2@'+u.id,acc=null;
     try{var got=localStorage.getItem(ak);
-      /* 第一次在這支手機登入：把這支手機上原本的紀錄併進帳號 */
+      /* 第一次登入：把這支手機上原本的紀錄併進帳號 */
       if(got)acc=loadLS(ak);else localStorage.setItem(ak,JSON.stringify(LS));
       localStorage.setItem('aiwo-user',JSON.stringify(u));}catch(e){}
     USER=u;LSKEY=ak;if(acc)LS=acc;
     closeLogin();refresh();
-    /* 先跟雲端合併，再收藏，點數才會接著累計 */
-    return syncRemote().then(function(){
-      if(lid&&!claimed){claim.scrollIntoView({block:'center',behavior:'smooth'});claim.click();acctUI();}
-    });
+    if(lid&&!claimed){claim.scrollIntoView({block:'center',behavior:'smooth'});claim.click();acctUI();}
   }
   function doLogout(){try{localStorage.removeItem('aiwo-user');}catch(e){}
-    if(LIFF_ID&&window.liff&&liff.isLoggedIn&&liff.isLoggedIn()){try{liff.logout();}catch(e){}}
     USER=null;LSKEY='aiwo-v2';LS=loadLS('aiwo-v2');refresh();}
-
-  /* ---- LINE（LIFF） ---- */
-  var liffReady=null;
-  function liffInit(){
-    if(!LIFF_ID)return Promise.resolve(false);
-    if(liffReady)return liffReady;
-    liffReady=new Promise(function(ok,no){if(window.liff)return ok();var x=document.createElement('script');x.src='https://static.line-scdn.net/liff/edge/2/sdk.js';x.onload=ok;x.onerror=function(){no(new Error('LIFF SDK 載入失敗'));};document.head.appendChild(x);})
-      .then(function(){return liff.init({liffId:LIFF_ID});}).then(function(){return true;});
-    return liffReady;
-  }
-  function lineProfile(){return liff.getProfile().then(function(p){return {id:'line-'+p.userId,name:p.displayName,via:'line'};});}
-  document.getElementById('loginLine').addEventListener('click',function(){
-    if(!LIFF_ID){doLogin({id:'line-demo',name:'LINE 使用者（示範）',via:'line'});return;}
-    loginErr('正在連到 LINE…');
-    liffInit().then(function(){
-      if(liff.isLoggedIn())return lineProfile().then(doLogin);
-      /* 跳去 LINE 授權，回來後自動完成登入和收藏 */
-      try{sessionStorage.setItem('aiwo-line-pending',lid||'1');if(lid)sessionStorage.setItem('aiwo-lid',lid);}catch(e){}
-      liff.login({redirectUri:location.href.split('#')[0]});
-    }).catch(function(e){console.warn(e);loginErr('LINE 登入沒有成功，請再試一次，或改用手機號碼。');});
-  });
-  /* 從 LINE 授權回來、或在 LINE 裡打開：自動接上 */
-  (function(){
-    if(!LIFF_ID)return;var pend=null;try{pend=sessionStorage.getItem('aiwo-line-pending');}catch(e){}
-    var inLine=/Line\//i.test(navigator.userAgent);
-    if(!pend&&!(USER&&USER.via==='line')&&!inLine)return;
-    liffInit().then(function(){
-      if(!liff.isLoggedIn())return;
-      try{sessionStorage.removeItem('aiwo-line-pending');}catch(e){}
-      return lineProfile().then(function(u){if(USER&&USER.id===u.id){return syncRemote();}if(pend||inLine)return doLogin(u);});
-    }).catch(function(e){console.warn('LIFF 初始化失敗',e);});
-  })();
-
+  document.getElementById('loginLine').addEventListener('click',function(){doLogin({id:'line-demo',name:'LINE 使用者',via:'line'});});
   document.getElementById('loginTel').addEventListener('click',function(){
     var v=(document.getElementById('telInput').value||'').replace(/\D/g,'');
-    if(!/^09\d{8}$/.test(v)){loginErr('請輸入 09 開頭的 10 碼手機號碼');return;}
+    if(!/^09\d{8}$/.test(v)){document.getElementById('loginErr').textContent='請輸入 09 開頭的 10 碼手機號碼';return;}
     doLogin({id:'tel-'+v,name:v.slice(0,4)+'***'+v.slice(7),via:'tel'});
   });
   document.getElementById('loginClose').addEventListener('click',closeLogin);
   loginSheet.addEventListener('click',function(e){if(e.target===loginSheet)closeLogin();});
-  if(USER)syncRemote();
   claim.addEventListener('click',function(){if(claimed||!lid)return;if(!USER){openLogin();return;}claimed=true;LS.lids[key]={card:drawn.name,t:Date.now()};LS.lids[key+'+2']={card:drawn.name,t:Date.now()};LS.lids[key+'+3']={card:drawn.name,t:Date.now()};/* 掃一片杯蓋得 3 點 */save();have=Object.keys(LS.lids).length;award(false);draw();claimUI();renderMuseum();});
   (function(){var bar=document.getElementById('lidbar'),hint=document.getElementById('drawHint');
     if(lid){bar.innerHTML='杯蓋 <b>No.'+lid+'</b>';document.querySelector('.front .serial').textContent='No.'+lid+'/1000';document.querySelector('.back .from').textContent='這張卡綁在愛我杯走 No.'+lid+' 上。蓋子是用洗到退休的循環杯做的。';}
