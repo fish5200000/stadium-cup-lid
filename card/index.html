@@ -403,6 +403,14 @@ table.info td:last-child{text-align:right;font-weight:500}
 a.link{color:var(--wine);font-size:14px}
 .gap{display:flex;flex-direction:column;gap:12px}
 @media (prefers-reduced-motion:reduce){.card.intro{animation:none}.idle .foil,.idle .glare{animation:none}}
+.sharerow{display:flex;gap:10px;margin-top:4px}
+.sharemsg{min-height:0;margin:0;color:rgba(255,255,255,.8);font-size:13px;text-align:center}
+.shov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+.shov img{max-width:min(88vw,420px);max-height:72vh;border-radius:8px;-webkit-touch-callout:default;user-select:auto}
+.shov p{margin:0;color:#fff;font-size:15px}
+.shov .row{display:flex;gap:10px}
+.shov a,.shov button{height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:inherit;font-size:14px;display:flex;align-items:center;text-decoration:none;cursor:pointer}
+.shov a{background:#fff;color:#1F1F1F;border-color:#fff}
 </style>
 </head>
 <body>
@@ -449,6 +457,8 @@ a.link{color:var(--wine);font-size:14px}
       <p>「不與人競爭，只想著怎麼讓身邊的人更好。」</p>
       <span>— 陳傑憲 #24</span>
     </div>
+    <div class="sharerow"><button class="ghost" id="saveImg" type="button">存成圖片</button><button class="ghost" id="shareCard" type="button">分享給朋友</button></div>
+    <p class="sharemsg" id="shareMsg" aria-live="polite"></p>
   </div>
 
   <section>
@@ -1158,6 +1168,70 @@ a.link{color:var(--wine);font-size:14px}
   if(!lid){opts.forEach(function(x){x.disabled=true;x.style.opacity='.45';});cast.disabled=true;cast.textContent='掃杯蓋 QR code 才能投票';note.textContent='一片杯蓋一天一票，投到 [截止日]，結果在 App 公布。';}
   else if(LS.votes[key])voted(LS.votes[key]);
   cast.addEventListener('click',function(){if(!pick||!lid||LS.votes[key])return;LS.votes[key]=pick;save();voted(pick);});
+})();
+</script>
+<script>
+(function(){
+  var W=1080,H=1350,msg=document.getElementById('shareMsg');
+  function say(t){msg.textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){msg.textContent='';},3500);}
+  function info(){var q=function(x){var e=document.querySelector(x);return e?e.textContent.trim():'';};
+    var im=document.querySelector('.front .photo img');
+    return {name:q('.front .plate .nm'),num:q('.front .plate .no'),serial:q('.front .serial'),
+      photo:(im&&im.style.display!=='none')?im:null};}
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function ready(im){return new Promise(function(ok){if(!im||im.complete)return ok();im.addEventListener('load',ok,{once:true});im.addEventListener('error',ok,{once:true});});}
+  function draw(d){
+    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+    var sans="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif",num="Oswald,'Noto Sans TC',sans-serif";
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5c1324');g.addColorStop(1,'#12060a');c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.fillStyle='#fff';c.textAlign='center';
+    c.font='500 36px '+sans;c.globalAlpha=.8;c.fillText('我在樂天桃園棒球場抽到',W/2,92);c.globalAlpha=1;
+    c.font='900 64px '+sans;c.fillText(d.name+(d.num?' #'+d.num:''),W/2,170);
+    var s=2.4,cw=300,ch=Math.round(300*88/63);c.save();c.translate((W-cw*s)/2,220);c.scale(s,s);
+    c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=24;c.shadowOffsetY=10;rr(c,0,0,cw,ch,14);c.fillStyle='#2a0a12';c.fill();c.shadowColor='transparent';
+    c.save();rr(c,0,0,cw,ch,14);c.clip();
+    var bg=c.createLinearGradient(0,0,cw*.6,ch);bg.addColorStop(0,'#5c1324');bg.addColorStop(.55,'#2a0a12');bg.addColorStop(1,'#12060a');c.fillStyle=bg;c.fillRect(0,0,cw,ch);
+    var px=18,py=46,pw=cw-18-46,ph=ch-46-74;
+    c.save();rr(c,px,py,pw,ph,6);c.clip();c.fillStyle='rgba(255,255,255,.08)';c.fillRect(px,py,pw,ph);
+    if(d.photo&&d.photo.naturalWidth){var iw=d.photo.naturalWidth,ih=d.photo.naturalHeight,k=Math.max(pw/iw,ph/ih),dw=iw*k,dh=ih*k;
+      c.drawImage(d.photo,px+(pw-dw)*.5,py+(ph-dh)*.15,dw,dh);}
+    c.restore();
+    var f=c.createLinearGradient(0,0,cw,ch);['#ff3c5f','#ffd23c','#3cffb4','#3cb4ff','#b43cff','#ff3c5f'].forEach(function(x,i){f.addColorStop(i/5,x);});
+    c.globalCompositeOperation='color-dodge';c.globalAlpha=.35;c.fillStyle=f;c.fillRect(0,0,cw,ch);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+    c.restore();
+    c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;rr(c,10,10,cw-20,ch-20,9);c.stroke();
+    c.textAlign='left';c.fillStyle='#fff';c.beginPath();c.arc(28,28,10,0,7);c.fill();
+    c.fillStyle='#8A1C33';c.font='900 12px '+sans;c.textAlign='center';c.fillText('愛',28,32.5);
+    c.fillStyle='#fff';c.textAlign='left';c.font='500 12px '+sans;c.fillText('愛我杯走 2026',44,32.5);
+    c.textAlign='right';c.font='12px '+num;c.globalAlpha=.9;c.fillText(d.serial,cw-18,32.5);c.globalAlpha=1;
+    c.save();c.translate(cw-27,py+ph/2);c.rotate(Math.PI/2);c.textAlign='center';c.font='700 30px '+num;c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.2;c.strokeText('COMEBACK',0,10);c.restore();
+    rr(c,18,ch-18-48,cw-36,48,6);c.fillStyle='#fff';c.fill();
+    c.textAlign='left';var x=30;
+    if(d.num){c.font='700 28px '+num;c.fillStyle='#8A1C33';c.fillText(d.num,x,ch-18-14);x+=c.measureText(d.num).width+10;}
+    c.font='900 22px '+sans;c.fillStyle='#1F1F1F';c.fillText(d.name,x,ch-18-16);
+    c.restore();
+    c.textAlign='center';c.fillStyle='#fff';c.font='500 30px '+sans;c.globalAlpha=.75;
+    c.fillText('用循環杯買飲料，就能抽一張愛我杯走閃卡',W/2,H-56);c.globalAlpha=1;
+    return cv;}
+  function make(){var d=info();return ready(d.photo).then(function(){
+    var cv=draw(d);return new Promise(function(ok){cv.toBlob(function(b){ok({blob:b,url:cv.toDataURL('image/png'),d:d});},'image/png');});});}
+  function fname(d){return '愛我杯走-'+(d.name||'閃卡')+'.png';}
+  function overlay(r,tip){var o=document.createElement('div');o.className='shov';
+    o.innerHTML='<img alt="閃卡圖片"><p></p><div class="row"><a>下載圖片</a><button type="button">關閉</button></div>';
+    o.querySelector('img').src=r.url;o.querySelector('p').textContent=tip;
+    var a=o.querySelector('a');a.href=r.url;a.download=fname(r.d);
+    o.querySelector('button').onclick=function(){o.remove();};o.addEventListener('click',function(e){if(e.target===o)o.remove();});
+    document.body.appendChild(o);}
+  document.getElementById('saveImg').onclick=function(){make().then(function(r){overlay(r,'手機請長按圖片，選「儲存圖片」或「加入照片」');}).catch(function(){say('圖片產生失敗，請再試一次');});};
+  document.getElementById('shareCard').onclick=function(){
+    var link=location.origin+location.pathname;
+    make().then(function(r){var d=r.d,text='我在樂天桃園棒球場用循環杯抽到 '+d.name+(d.num?' #'+d.num:'')+' 的愛我杯走閃卡！';
+      var file=null;try{file=new File([r.blob],fname(d),{type:'image/png'});}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],text:text+' '+link}).catch(function(e){if(e&&e.name!=='AbortError')overlay(r,'長按圖片儲存，再傳給朋友');});
+      if(navigator.share)return navigator.share({title:'愛我杯走閃卡',text:text,url:link}).catch(function(){});
+      var done=function(){overlay(r,'文字和連結已複製，長按圖片儲存後就能一起傳給朋友');};
+      if(navigator.clipboard)navigator.clipboard.writeText(text+' '+link).then(done,function(){overlay(r,'長按圖片儲存，再傳給朋友');});else overlay(r,'長按圖片儲存，再傳給朋友');
+    }).catch(function(){say('分享失敗，請再試一次');});};
 })();
 </script>
 </body>
