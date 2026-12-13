@@ -1159,18 +1159,19 @@ a.link{color:var(--wine);font-size:14px}
     liffInit().then(function(){
       if(liff.isLoggedIn())return lineProfile().then(doLogin);
       /* 跳去 LINE 授權，回來後自動完成登入和收藏 */
-      try{sessionStorage.setItem('aiwo-line-pending',lid||'1');if(lid)sessionStorage.setItem('aiwo-lid',lid);}catch(e){}
-      liff.login({redirectUri:location.href.split('#')[0]});
+      try{sessionStorage.setItem('aiwo-line-pending',lid||'1');if(lid)sessionStorage.setItem('aiwo-lid',lid);localStorage.setItem('aiwo-line-pending',JSON.stringify({lid:lid||'',t:Date.now()}));}catch(e){}
+      /* 回來的網址直接帶杯蓋碼：LINE 授權後可能開在新分頁，sessionStorage 會不見 */
+      liff.login({redirectUri:location.origin+location.pathname+(lid?'?lid='+lid+'-'+ck(lid):'')});
     }).catch(function(e){console.warn(e);loginErr('LINE 登入沒有成功，請再試一次，或改用手機號碼。');});
   });
   /* 從 LINE 授權回來、或在 LINE 裡打開：自動接上 */
   (function(){
-    if(!LIFF_ID)return;var pend=null;try{pend=sessionStorage.getItem('aiwo-line-pending');}catch(e){}
+    if(!LIFF_ID)return;var pend=null;try{pend=sessionStorage.getItem('aiwo-line-pending');if(!pend){var lp=JSON.parse(localStorage.getItem('aiwo-line-pending')||'null');if(lp&&Date.now()-lp.t<15*60e3)pend=lp.lid||'1';}}catch(e){}
     var inLine=/Line\//i.test(navigator.userAgent);
     if(!pend&&!(USER&&USER.via==='line')&&!inLine)return;
     liffInit().then(function(){
       if(!liff.isLoggedIn())return;
-      try{sessionStorage.removeItem('aiwo-line-pending');}catch(e){}
+      try{sessionStorage.removeItem('aiwo-line-pending');localStorage.removeItem('aiwo-line-pending');}catch(e){}
       return lineProfile().then(function(u){if(USER&&USER.id===u.id){return syncRemote();}if(pend||inLine)return doLogin(u);});
     }).catch(function(e){console.warn('LIFF 初始化失敗',e);});
   })();
