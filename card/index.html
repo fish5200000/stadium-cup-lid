@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#8A1C33">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>愛我杯走 閃卡</title>
 <style>.drawing .front,.drawing .face{visibility:hidden}
 .drawing body:after{content:"抽卡中…";position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;letter-spacing:.1em;color:#fff;background:#3a0a10}</style>
+<script>function aiwoWipe(){try{var u=JSON.parse(localStorage.getItem('aiwo-user')||'null');if(u&&u.id)fetch('https://script.google.com/macros/s/AKfycbzXN9VzGAChlOC32y6n3DcRKztTOIWYOpfsg7KuisME0EzCgN88FyDXHqnBA9rgFBM/exec',{method:'POST',keepalive:true,body:JSON.stringify({id:u.id,name:u.name,via:u.via,have:0,data:'{}'})}).catch(function(){});}catch(e){}try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('aiwo')===0)localStorage.removeItem(k);}sessionStorage.removeItem('aiwo-lid');}catch(e){}}if(/[?&]reset=1/.test(location.search)){aiwoWipe();history.replaceState(null,'',location.pathname);}</script>
 <script>if(/^#lid-/.test(location.hash)||/[?&]lid=/.test(location.search))document.documentElement.classList.add('drawing');setTimeout(function(){document.documentElement.classList.remove('drawing')},60000)</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -411,6 +415,42 @@ a.link{color:var(--wine);font-size:14px}
 .shov .row{display:flex;gap:10px}
 .shov a,.shov button{height:44px;padding:0 20px;border-radius:22px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:inherit;font-size:14px;display:flex;align-items:center;text-decoration:none;cursor:pointer}
 .shov a{background:#fff;color:#1F1F1F;border-color:#fff}
+.tbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.tbar i{display:block;height:100%;background:#d9b26a;border-radius:3px}
+.tmiss{margin:0;color:#c9bcae;font-size:12px;text-align:center;line-height:1.6}
+.fieldwrap{padding:10px;border-radius:6px;background:radial-gradient(ellipse at 50% 90%,#2f5a2c 0%,#1f3d1e 55%,#142a14 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 16px 24px -10px rgba(0,0,0,.8)}
+.field{position:relative;width:100%;aspect-ratio:34/58}
+.fsvg{position:absolute;inset:0;width:100%;height:100%}
+.fslot{position:absolute;width:20%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;padding:0;cursor:pointer;font-family:inherit}
+.fthumb{position:relative;width:100%;aspect-ratio:63/88;border-radius:5px;overflow:hidden;border:1px dashed rgba(255,255,255,.45);background:rgba(0,0,0,.25)}
+.fslot.on .fthumb{border:1.5px solid #d9b26a;background:linear-gradient(160deg,#5c1324,#12060a);box-shadow:0 8px 12px -4px rgba(0,0,0,.7)}
+.fthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.fname{position:absolute;left:0;right:0;bottom:3px;color:#fff;font-size:11px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.fplus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);font-size:22px;font-weight:300}
+.fthumb .tag{position:absolute;left:3px;top:3px;background:#fff;color:var(--wine);font-size:9px;font-weight:700;padding:0 4px;border-radius:6px}
+.fpos{padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;white-space:nowrap}
+.fslot.on .fpos{background:#d9b26a;color:#1F1F1F;font-weight:700}
+.cab-title.bench{margin-top:10px}
+.notyet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ny{padding:4px 9px;border-radius:12px;border:1px dashed rgba(255,255,255,.25);color:#a8998a;font-size:11px}
+.teamline{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--wine);text-align:center}
+.teamline:empty{display:none}
+.tsheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.tsh{width:100%;max-width:480px;max-height:80vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));color:var(--ink)}
+.tsh h3{margin:0;font-size:19px}
+.tsub{margin:4px 0 12px;color:var(--mute);font-size:13px}
+.tlist{display:flex;flex-direction:column}
+.titem{display:flex;align-items:center;gap:12px;padding:10px 4px;border:none;border-top:1px solid var(--line);background:none;font-family:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.titem.cur{background:#faf3f4}
+.titem.no{opacity:.45;cursor:default}
+.tth{width:40px;aspect-ratio:63/88;border-radius:4px;overflow:hidden;position:relative;flex:none;background:#e9e2df}
+.tth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.ttx{display:flex;flex-direction:column;gap:2px}
+.ttx b{font-size:15px}
+.ttx span{font-size:12px;color:var(--mute)}
+.tbtns{display:flex;gap:10px;margin-top:14px}
+.tbtn{flex:1;height:46px;border-radius:8px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-family:inherit;font-size:15px;cursor:pointer}
+.tbtn.dark{background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -467,6 +507,7 @@ a.link{color:var(--wine);font-size:14px}
     <a class="btn outline scanbtn" href="https://line.me/R/nv/QRCodeReader" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg>掃下一個杯蓋集點</a>
     <button type="button" class="textlink" data-scan="scanMsg">沒有 LINE？用相機拍照掃</button>
     <p class="scanmsg" id="scanMsg" aria-live="polite"></p>
+    <p class="teamline" id="teamLine"></p>
     <p class="acct" id="acct"></p>
     <p class="small" id="claimNote">同一片杯蓋一天可以收藏一次，收藏就加 1 點。杯蓋會洗好再回到球場，下次掃到還能再集點。</p>
   </section>
@@ -479,7 +520,6 @@ a.link{color:var(--wine);font-size:14px}
     <p style="font-size:14px;color:var(--mute)">每掃一片杯蓋、收藏閃卡就得 1 點。<span id="toGo">還差 18 點</span>就能換球票。</p>
     <table class="info rewards">
       <tr><td>簽名球</td><td>每 6 點一顆</td><td><span class="lockpill" id="ballLock">未解鎖</span></td></tr>
-      <tr><td>解鎖簽名球棒櫃</td><td>集滿 12 點</td><td><span class="lockpill" id="batLock">未解鎖</span></td></tr>
       <tr><td>球票一張</td><td>集滿 18 點</td><td><button type="button" class="redeem" data-cost="18" data-name="球票">兌換</button></td></tr>
     </table>
     <a class="link" href="#museum">到棒球紀念館看我的收藏</a>
@@ -536,7 +576,7 @@ a.link{color:var(--wine);font-size:14px}
     <a class="btn outline" style="margin-top:4px" href="https://www.google.com/maps/search/?api=1&amp;query=25.00083,121.20056" target="_blank" rel="noopener">用 Google 地圖導航到最近的回收點</a>
     <p class="small">依你的座位 [座位區] 排序。</p>
   </section>
-  <button type="button" class="resetdemo" id="resetDemo">清除這支手機的示範紀錄</button>
+  <button type="button" class="resetdemo" id="resetDemo">清除這支手機的紀錄（含登入）</button>
 </div>
 
 <div id="viewAdmin" hidden>
@@ -568,7 +608,7 @@ a.link{color:var(--wine);font-size:14px}
   <div class="sep"></div>
   <section class="gap">
     <h2 style="margin:0">全部清掉</h2>
-    <p class="small" style="margin:0">點數、閃卡、簽名球、投票都會歸零。</p>
+    <p class="small" style="margin:0">點數、閃卡、簽名球、球隊、投票都會歸零。</p>
     <button type="button" class="btn outline danger" id="admWipe">清除這支手機的全部紀錄</button>
   </section>
 </div>
@@ -579,8 +619,9 @@ a.link{color:var(--wine);font-size:14px}
   </div>
   <section style="padding-bottom:8px">
     <h1 class="mtitle">我的棒球紀念館</h1>
-    <p style="color:var(--mute)">你收藏的閃卡和球場紀念品都放在這裡。</p>
+    <p style="color:var(--mute)">抽到的球員會排進你的球隊，集齊 10 個位置就是一支完整的先發陣容。</p>
     <table class="info stats">
+      <tr><td>先發陣容</td><td><span class="big" id="nTeam">0</span> / 10 人</td></tr>
       <tr><td>閃卡</td><td><span class="big" id="nCards">0</span> 張</td></tr>
       <tr><td>其他紀念品</td><td><span class="big" id="nOthers">0</span> 件</td></tr>
     </table>
@@ -644,7 +685,7 @@ a.link{color:var(--wine);font-size:14px}
     <input type="tel" id="telInput" class="telin" inputmode="numeric" maxlength="12" placeholder="0912345678" autocomplete="tel">
     <button type="button" class="btn outline" id="loginTel" style="margin-top:10px">登入並收藏</button>
     <p class="loginerr" id="loginErr" aria-live="polite"></p>
-    <p class="sheettip">示範版：不會真的連到 LINE，也不會傳簡訊，紀錄只存在這支手機的瀏覽器裡。</p>
+    <p class="sheettip">用手機號碼登入不會傳簡訊驗證碼，輸入號碼就能集點。</p>
     <button type="button" class="sheetclose" id="loginClose">先不要</button>
   </div>
 </div>
@@ -719,7 +760,13 @@ a.link{color:var(--wine);font-size:14px}
     {name:'威克',songSrc:'songs/p10.mp3',demoSong:1,img:'img/5afd801eba.jpg',num:'74',team:'樂天桃猿',pos:'外野手',stats:[['2026 打擊率（至8/12）','.245'],['2026 全壘打 / 打點（至8/12）','4 / 10'],['日職單季最多轟','23（2022 巨人）']]},
     {name:'陳冠宇',songSrc:'songs/p11.mp3',demoSong:1,img:'img/4a709027c9.jpg',num:'17',team:'樂天桃猿',pos:'投手',stats:[['2025 防禦率','1.69（生涯最佳）'],['2025 出賽','55 場']]},
     {name:'張育成',songSrc:'songs/p12.mp3',demoSong:1,img:'img/07e6a7b028.jpg',num:'99',team:'富邦悍將',pos:'指定打擊',stats:[['2026 打擊率（至7/7）','.315'],['2026 全壘打（至7/7）','11'],['加盟悍將','2024 季中選秀狀元']]},
-    {name:'王柏融',songSrc:'songs/p13.mp3',demoSong:1,img:'img/06456b5021.jpg',num:'9',team:'台鋼雄鷹',pos:'外野手',stats:[['2026 里程碑','生涯 100 轟 / 800 安'],['2016 打擊率','.414'],['中職紀錄','首位單季 200 安']]}
+    {name:'王柏融',songSrc:'songs/p13.mp3',demoSong:1,img:'img/06456b5021.jpg',num:'9',team:'台鋼雄鷹',pos:'外野手',stats:[['2026 里程碑','生涯 100 轟 / 800 安'],['2016 打擊率','.414'],['中職紀錄','首位單季 200 安']]},
+    {"name": "威能帝", "num": "", "team": "樂天桃猿", "pos": "投手", "stats": [["2025 成績", "15勝2敗"], ["2025 防禦率", "2.01"], ["2025 獎項", "年度MVP、台灣大賽MVP"]]},
+    {"name": "張閔勛", "num": "", "team": "樂天桃猿", "pos": "捕手", "stats": [["2025 獎項", "最佳十人"]]},
+    {"name": "李勛傑", "num": "", "team": "樂天桃猿", "pos": "一壘手", "stats": []},
+    {"name": "余德龍", "num": "", "team": "樂天桃猿", "pos": "內野手（工具人）", "stats": [["生涯出賽", "1011 場"], ["守過的位置", "捕手以外都守過"]]},
+    {"name": "林承飛", "num": "", "team": "樂天桃猿", "pos": "游擊手", "stats": []},
+    {"name": "林政華", "num": "", "team": "樂天桃猿", "pos": "外野手", "stats": [["2025 全壘打", "9（與林泓育並列隊內最多）"]]}
   ];
   function cards(){
     var seen={},a=[];
@@ -761,18 +808,81 @@ a.link{color:var(--wine);font-size:14px}
     return d;
   }
   function emptyCard(){var d=el('div','empty');d.appendChild(el('div','ghostcard','空位'));d.appendChild(el('div','label',' '));return d;}
+
+  /* ---- 我的球隊：依守備位置排先發 ---- */
+  var SLOTS=[
+    {k:'CF',nm:'中外野',acc:'OF',x:50,y:9},{k:'LF',nm:'左外野',acc:'OF',x:17,y:21},{k:'RF',nm:'右外野',acc:'OF',x:83,y:21},
+    {k:'SS',nm:'游擊',acc:'IF',x:31,y:42,pref:'游擊'},{k:'2B',nm:'二壘',acc:'IF',x:69,y:42,pref:'二壘'},
+    {k:'3B',nm:'三壘',acc:'IF',x:15,y:62,pref:'三壘'},{k:'P',nm:'投手',acc:'P',x:50,y:64},{k:'1B',nm:'一壘',acc:'IF',x:85,y:62,pref:'一壘'},
+    {k:'C',nm:'捕手',acc:'C',x:50,y:88},{k:'DH',nm:'指定打擊',acc:'DH',x:85,y:88}];
+  var FILL=['P','C','SS','2B','3B','1B','CF','LF','RF','DH'];
+  function catOf(p){var s=p.pos||'';if(s.indexOf('投手')>=0)return 'P';if(s.indexOf('捕手')>=0)return 'C';if(/壘|游擊|內野/.test(s))return 'IF';if(s.indexOf('外野')>=0)return 'OF';if(s.indexOf('指定打擊')>=0)return 'DH';return 'DH';}
+  function fits(p,sl){var c=catOf(p);return sl.acc==='DH'?c!=='P':c===sl.acc;}
+  function slotBy(k){for(var i=0;i<SLOTS.length;i++)if(SLOTS[i].k===k)return SLOTS[i];}
+  function lineup(cs){
+    cs=cs||cards();var own={};cs.forEach(function(c){own[c.name]=c;});
+    LS.team=LS.team||{};var t={},used={};
+    SLOTS.forEach(function(sl){var n=LS.team[sl.k],c=n&&own[n];if(c&&fits(c,sl)&&!used[n]){t[sl.k]=c;used[n]=1;}});
+    FILL.forEach(function(k){if(t[k])return;var sl=slotBy(k),best=null,sc=-1;
+      cs.forEach(function(c){if(used[c.name]||!fits(c,sl))return;var v=(sl.pref&&(c.pos||'').indexOf(sl.pref)>=0)||(sl.acc==='DH'&&catOf(c)==='DH')?2:1;if(v>sc){sc=v;best=c;}});
+      if(best){t[k]=best;used[best.name]=1;}});
+    var f=0;SLOTS.forEach(function(sl){if(t[sl.k])f++;});
+    return {t:t,used:used,filled:f,bench:cs.filter(function(c){return !used[c.name];})};
+  }
+  function missingText(L){var m=[];SLOTS.forEach(function(sl){if(!L.t[sl.k])m.push(sl.nm);});return m;}
+  function teamBox(cs){
+    var L=lineup(cs),box=el('div','cab');
+    var tt=el('div','cab-title');tt.textContent='我的球隊';var sm=el('small');sm.textContent=L.filled+' / 10 人';tt.appendChild(sm);box.appendChild(tt);
+    var bar=el('div','tbar');var fl=el('i');fl.style.width=(L.filled*10)+'%';bar.appendChild(fl);box.appendChild(bar);
+    var ms=missingText(L);box.appendChild(el('p','tmiss',L.filled===10?'全隊到齊！你湊出了一整支先發陣容。':'還缺：'+ms.join('、')));
+    var fd=el('div','field');fd.innerHTML='<svg class="fsvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 98 L4 52 A65 65 0 0 1 96 52 Z" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.18)" stroke-width=".4"/><path d="M50 92 L68 72 L50 54 L32 72 Z" fill="rgba(186,120,70,.22)" stroke="rgba(255,255,255,.4)" stroke-width=".4"/><circle cx="50" cy="72" r="2.2" fill="rgba(186,120,70,.4)"/></svg>';
+    SLOTS.forEach(function(sl){var c=L.t[sl.k],b=el('button','fslot'+(c?' on':''));b.type='button';b.style.left=sl.x+'%';b.style.top=sl.y+'%';
+      b.setAttribute('aria-label',sl.nm+(c?'：'+c.name:'：空位'));
+      var th=el('div','fthumb');
+      if(c){if(c.img||c.photo){var im=document.createElement('img');im.src=c.img||photoSrc;im.alt='';th.appendChild(im);}th.appendChild(el('div','cshade'));var nm=el('div','fname');nm.textContent=c.name;th.appendChild(nm);if(c.fresh)th.appendChild(el('span','tag','NEW'));}
+      else th.appendChild(el('div','fplus','+'));
+      b.appendChild(th);var pl=el('div','fpos');pl.textContent=sl.nm;b.appendChild(pl);
+      b.addEventListener('click',function(){pickSlot(sl);});fd.appendChild(b);});
+    var gl=el('div','fieldwrap');gl.appendChild(fd);box.appendChild(gl);
+    var bt=el('div','cab-title bench');bt.textContent='板凳';var bs=el('small');bs.textContent=L.bench.length+' 人';bt.appendChild(bs);box.appendChild(bt);
+    if(L.bench.length){var row=el('div','shelfrow');L.bench.forEach(function(c){row.appendChild(cardExhibit(c));});box.appendChild(row);}
+    else box.appendChild(el('p','tmiss','抽到同位置的第二位球員，就會先坐在板凳。'));
+    return box;
+  }
+  function pickSlot(sl){
+    var cs=cards(),L=lineup(cs),cur=L.t[sl.k];
+    var ov=el('div','tsheet');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+    var sh=el('div','tsh');var h=el('h3');h.textContent='選'+sl.nm;sh.appendChild(h);
+    sh.appendChild(el('p','tsub',sl.acc==='DH'?'投手以外的球員都可以當指定打擊。':sl.acc==='IF'?'內野手都可以排這個位置。':sl.acc==='OF'?'外野手都可以排這個位置。':'只有'+sl.nm+'可以排這個位置。'));
+    var list=el('div','tlist');
+    var where={};SLOTS.forEach(function(x){var c=L.t[x.k];if(c)where[c.name]=x;});
+    var own={};cs.forEach(function(c){own[c.name]=c;});
+    var cand=pool.filter(function(p){return fits(p,sl)&&own[p.name];});if(!cand.length)list.appendChild(el('p','tsub','還沒抽到能排這個位置的球員，繼續用循環杯抽卡吧。'));cand.forEach(function(p){
+      var c=own[p.name],it=el('button','titem'+(c?'':' no')+(cur&&cur.name===p.name?' cur':''));it.type='button';
+      var th=el('div','tth');if(c&&(p.img||p.photo)){var im=document.createElement('img');im.src=p.img||photoSrc;im.alt='';th.appendChild(im);}it.appendChild(th);
+      var tx=el('div','ttx');var b=el('b');b.textContent=p.name;tx.appendChild(b);var sp=el('span');
+      sp.textContent=c?((p.pos||'')+(cur&&cur.name===p.name?'・現在在這裡':where[p.name]?'・現在在'+where[p.name].nm:'・在板凳')):'還沒抽到';tx.appendChild(sp);it.appendChild(tx);
+      if(!c)it.disabled=true;
+      else it.addEventListener('click',function(){
+        LS.team=LS.team||{};var from=where[p.name];
+        SLOTS.forEach(function(x){if(L.t[x.k])LS.team[x.k]=L.t[x.k].name;});
+        if(from&&from.k!==sl.k){if(cur&&fits(cur,from))LS.team[from.k]=cur.name;else delete LS.team[from.k];}
+        LS.team[sl.k]=p.name;save();ov.remove();renderMuseum();});
+      list.appendChild(it);});
+    sh.appendChild(list);
+    var row=el('div','tbtns');
+    if(cur){var vw=el('button','tbtn','看'+cur.name+'的卡');vw.type='button';vw.addEventListener('click',function(){ov.remove();openViewer(cur);});row.appendChild(vw);}
+    var cl=el('button','tbtn dark','關閉');cl.type='button';cl.addEventListener('click',function(){ov.remove();});row.appendChild(cl);sh.appendChild(row);
+    ov.appendChild(sh);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove();});document.body.appendChild(ov);
+  }
+  function teamTxt(){var t=document.getElementById('teamLine');if(!t)return;var L=lineup();
+    if(!L.filled){t.textContent='';return;}
+    var ms=missingText(L);t.textContent='我的球隊 '+L.filled+' / 10 人'+(ms.length?'，還缺 '+ms.slice(0,4).join('、')+(ms.length>4?' 等':''):'，全隊到齊！');}
   function renderMuseum(){
     var cs=cards(),hall=document.getElementById('hall');hall.innerHTML='';
     document.getElementById('nCards').textContent=cs.length;
-    document.getElementById('nOthers').textContent=LS.balls.length+LS.bats.length;
-    var c1=cabinet('閃卡',cs.length+' 張');
-    var slots=Math.max(6,Math.ceil((cs.length+1)/3)*3);
-    for(var r=0;r<slots;r+=3){
-      var row=el('div','shelfrow');
-      for(var k=r;k<r+3;k++)row.appendChild(k<cs.length?cardExhibit(cs[k]):emptyCard());
-      c1.glass.appendChild(row);c1.glass.appendChild(el('div','plank'));
-    }
-    hall.appendChild(c1.box);
+    document.getElementById('nOthers').textContent=LS.balls.length;document.getElementById('nTeam').textContent=lineup().filled;
+    hall.appendChild(teamBox(cs));
     var owned=LS.balls.map(function(n){for(var i=0;i<balls.length;i++)if(balls[i].name===n)return balls[i];}).filter(Boolean);
     var unlocked=owned.length>0;
     var c2=cabinet('簽名球',unlocked?owned.length+' / '+balls.length+' 顆':'未解鎖');
@@ -782,15 +892,7 @@ a.link{color:var(--wine);font-size:14px}
     c2.glass.appendChild(row2);c2.glass.appendChild(el('div','plank'));
     if(!unlocked){c2.glass.classList.add('locked');var lk=el('div','lockcover');lk.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>集滿 6 點拿第一顆</b><span>目前 '+have+' 點，還差 '+(6-have)+' 點</span>';c2.glass.appendChild(lk);}
     hall.appendChild(c2.box);
-    var batOpen=have>=12;var ownBats=bats.filter(function(b){return LS.bats.indexOf(b.name)>=0;});
-    var c3=cabinet('簽名球棒',batOpen?ownBats.length+' 支':'未解鎖');
-    var rk=el('div','rack');
-    if(ownBats.length){var bbn=el('button','batbtn');bbn.type='button';bbn.setAttribute('aria-label','打開 '+ownBats[0].name);var bi=document.createElement('img');bi.className='batimg';bi.alt='';bi.src=ownBats[0].img;bbn.appendChild(bi);bbn.addEventListener('click',function(){openBat(ownBats[0]);});rk.appendChild(bbn);rk.appendChild(el('div','batname',''));rk.lastChild.textContent=ownBats[0].name+'（點一下看 3D）';}
-    else rk.appendChild(el('div','batspot','空位：掃描球棒上的 QR code 放進來'));
-    c3.glass.appendChild(rk);c3.glass.appendChild(el('div','plank'));
-    if(!batOpen){c3.glass.classList.add('locked');var lk3=el('div','lockcover');lk3.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>集滿 12 點解鎖</b><span>目前 '+have+' 點，還差 '+(12-have)+' 點</span>';c3.glass.appendChild(lk3);}
-    hall.appendChild(c3.box);
-    hall.appendChild(el('p','hall-note','點閃卡可以打開來看。虛線是還空著的位子。'));
+    hall.appendChild(el('p','hall-note','點場上的位置可以換人。虛線是還空著的位置。'));
   }
   var viewer=document.getElementById('viewer'),vcard=document.getElementById('vcard');
   function openViewer(i){
@@ -818,7 +920,7 @@ a.link{color:var(--wine);font-size:14px}
   var today=tpeDay();
   /* 舊紀錄（只有杯蓋編號）換成「杯蓋編號|日期」 */
   Object.keys(LS.lids).forEach(function(k){if(k.indexOf('|')<0){var v=LS.lids[k];LS.lids[k+'|'+tpeDay(v.t)]=v;delete LS.lids[k];if(LS.votes[k]){LS.votes[k+'|'+tpeDay(v.t)]=LS.votes[k];delete LS.votes[k];}}});
-  function save(){try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}}
+  function save(){try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}try{pushRemote();}catch(e){}}
   function fnv(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
   function ck(n){var c=fnv('aiwo|'+n+'|cup').toString(36);c=('0000'+c).slice(-4);return c;}
   /* iPhone（Safari、LINE）常把舊分頁直接叫回來、或只改網址 # 後面不重新載入：遇到新的杯蓋碼、跨日或從快取回來，就整頁重新載入 */
@@ -833,7 +935,6 @@ a.link{color:var(--wine);font-size:14px}
   else if(/^#lid-/.test(location.hash||''))lidBad=true;
   if(lid){try{sessionStorage.setItem('aiwo-lid',lid);}catch(e){}}
   else if(!lidBad){try{lid=sessionStorage.getItem('aiwo-lid')||null;}catch(e){}}
-  /* 預覽用：沒有杯蓋碼時當成掃到杯蓋 No.0004 */if(!lid&&!lidBad)lid='0004';
   /* 一次性：示範杯蓋 No.0001–0012 今天的紀錄改成「今天還沒掃」，點數照留（每個瀏覽器只跑一次） */
   if(!LS.reset1117){var rn=0;Object.keys(LS.lids).forEach(function(k){var sn=parseInt(k.slice(0,4),10);if(sn>=1&&sn<=12&&k.slice(5)===today){var nk=k.slice(0,5)+'demo-'+today+'-'+(rn++);LS.lids[nk]=LS.lids[k];delete LS.lids[k];delete LS.votes[k];}});LS.reset1117=1;save();}
   function cardFor(serial){return pool[fnv('card|'+serial)%pool.length];}
@@ -864,7 +965,7 @@ a.link{color:var(--wine);font-size:14px}
   function award(silent){
     var due=Math.min(balls.length,Math.floor(have/6)),got=null;
     while(LS.balls.length<due){var rest=balls.filter(function(b){return LS.balls.indexOf(b.name)<0;});got=rest[Math.floor(Math.random()*rest.length)];LS.balls.push(got.name);}
-    var gotBat=null;if(have>=12&&LS.bats.length<bats.length){gotBat=bats[LS.bats.length];LS.bats.push(gotBat.name);}
+    var gotBat=null;
     var gotTk=false;if(have>=18&&!LS.tk18){LS.tk18=1;gotTk=true;}
     if(got||gotBat||gotTk)save();
     if(silent)return;
@@ -979,11 +1080,15 @@ a.link{color:var(--wine);font-size:14px}
   [].forEach.call(document.querySelectorAll('.redeem'),function(b){b.addEventListener('click',function(){var c=parseInt(b.getAttribute('data-cost'),10),nm=b.getAttribute('data-name');if(have<c||LS.redeemed[nm])return;LS.redeemed[nm]=true;save();draw();});});
   var claimed=!!(key&&LS.lids[key]),claim=document.getElementById('claim'),enter=document.getElementById('enterMuseum'),claimNote=document.getElementById('claimNote');
   function claimUI(){
+    try{teamTxt();}catch(e){}
     if(claimed){claim.textContent='今天已收藏至棒球紀念館';claim.className='btn done';claim.disabled=true;enter.hidden=false;enter.style.display='flex';claimNote.textContent='這片杯蓋今天收藏過了，點數已加進去。杯蓋洗好回到球場後，下次再掃還能再集點。';}
     else if(!lid){claim.textContent='掃杯蓋上的 QR code 才能收藏';claim.className='btn done';claim.disabled=true;enter.hidden=false;enter.style.display='flex';claimNote.textContent='每片杯蓋都有自己的 QR code，掃了才能收藏、集點和投票。';}
   }
   claimUI();
-  /* ---- 登入（示範版：不會真的連到 LINE、也不會傳簡訊） ---- */
+  /* ==== 登入設定：LIFF_ID 填了就是真的 LINE 登入；SHEET_API 填了就把點數存到 Google 試算表 ==== */
+  var LIFF_ID='2013126093-pkViRhMk';          /* LINE Developers 後台 LIFF 分頁的 LIFF ID，例如 2001234567-AbCdEfGh */
+  var SHEET_API='https://script.google.com/macros/s/AKfycbzXN9VzGAChlOC32y6n3DcRKztTOIWYOpfsg7KuisME0EzCgN88FyDXHqnBA9rgFBM/exec';        /* Google 試算表 Apps Script 部署後的網址（https://script.google.com/macros/s/…/exec） */
+  /* ---- 登入：LINE 用 LIFF；手機號碼直接輸入，不傳簡訊 ---- */
   var loginSheet=document.getElementById('loginSheet'),acct=document.getElementById('acct');
   function acctUI(){
     acct.innerHTML='';
@@ -994,32 +1099,90 @@ a.link{color:var(--wine);font-size:14px}
   acctUI();
   function openLogin(){loginSheet.hidden=false;document.getElementById('loginErr').textContent='';}
   function closeLogin(){loginSheet.hidden=true;}
-  function loadLS(k){var o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){o={};}
-    o.lids=o.lids||{};o.votes=o.votes||{};o.redeemed=o.redeemed||{};o.balls=o.balls||[];o.bats=o.bats||[];return o;}
+  function loginErr(t){document.getElementById('loginErr').textContent=t;}
+  function norm(o){o=o||{};o.lids=o.lids||{};o.votes=o.votes||{};o.redeemed=o.redeemed||{};o.balls=o.balls||[];o.bats=o.bats||[];return o;}
+  function loadLS(k){var o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){o={};}return norm(o);}
+  /* 兩份紀錄合併：收藏、投票、兌換取聯集，不會因為換手機少掉點數 */
+  function merge(a,b){a=norm(a);b=norm(b);
+    ['lids','votes','redeemed'].forEach(function(f){Object.keys(b[f]).forEach(function(k){if(!(k in a[f]))a[f][k]=b[f][k];});});
+    ['balls','bats'].forEach(function(f){b[f].forEach(function(x){if(a[f].indexOf(x)<0)a[f].push(x);});});return a;}
   function refresh(){claimed=!!(key&&LS.lids[key]);have=Object.keys(LS.lids).length;
     claim.textContent='收藏至棒球紀念館';claim.className='btn primary';claim.disabled=false;enter.hidden=true;enter.style.display='';
     claimNote.textContent='同一片杯蓋一天可以收藏一次，收藏就加 1 點。杯蓋會洗好再回到球場，下次掃到還能再集點。';
     claimUI();draw();renderMuseum();acctUI();}
+
+  /* ---- 雲端（Google 試算表）：一個帳號一列，存整份收藏紀錄 ---- */
+  var pushT=null;
+  function pullRemote(id){if(!SHEET_API)return Promise.resolve(null);
+    return fetch(SHEET_API+'?id='+encodeURIComponent(id)).then(function(r){return r.json();})
+      .then(function(j){return j&&j.data?JSON.parse(j.data):null;})
+      .catch(function(e){console.warn('讀取試算表紀錄失敗',e);return null;});}
+  function pushRemote(){if(!USER||!SHEET_API)return;clearTimeout(pushT);var u=USER,snap=JSON.stringify(LS);
+    pushT=setTimeout(function(){
+      /* text/plain 送出，Apps Script 才收得到（不會被瀏覽器擋） */
+      fetch(SHEET_API,{method:'POST',body:JSON.stringify({id:u.id,name:u.name,via:u.via,have:Object.keys(JSON.parse(snap).lids||{}).length,data:snap})})
+        .catch(function(e){console.warn('寫入試算表失敗',e);});
+    },400);}
+  function syncRemote(){if(!USER)return Promise.resolve();var id=USER.id;
+    return pullRemote(id).then(function(r){if(!USER||USER.id!==id)return;if(r){LS=merge(LS,r);try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}refresh();}pushRemote();});}
+
   function doLogin(u){
     var ak='aiwo-v2@'+u.id,acc=null;
     try{var got=localStorage.getItem(ak);
-      /* 第一次登入：把這支手機上原本的紀錄併進帳號 */
+      /* 第一次在這支手機登入：把這支手機上原本的紀錄併進帳號 */
       if(got)acc=loadLS(ak);else localStorage.setItem(ak,JSON.stringify(LS));
       localStorage.setItem('aiwo-user',JSON.stringify(u));}catch(e){}
     USER=u;LSKEY=ak;if(acc)LS=acc;
     closeLogin();refresh();
-    if(lid&&!claimed){claim.scrollIntoView({block:'center',behavior:'smooth'});claim.click();acctUI();}
+    /* 先跟雲端合併，再收藏，點數才會接著累計 */
+    return syncRemote().then(function(){
+      if(lid&&!claimed){claim.scrollIntoView({block:'center',behavior:'smooth'});claim.click();acctUI();}
+    });
   }
   function doLogout(){try{localStorage.removeItem('aiwo-user');}catch(e){}
+    if(LIFF_ID&&window.liff&&liff.isLoggedIn&&liff.isLoggedIn()){try{liff.logout();}catch(e){}}
     USER=null;LSKEY='aiwo-v2';LS=loadLS('aiwo-v2');refresh();}
-  document.getElementById('loginLine').addEventListener('click',function(){doLogin({id:'line-demo',name:'LINE 使用者',via:'line'});});
+
+  /* ---- LINE（LIFF） ---- */
+  var liffReady=null;
+  function liffInit(){
+    if(!LIFF_ID)return Promise.resolve(false);
+    if(liffReady)return liffReady;
+    liffReady=new Promise(function(ok,no){if(window.liff)return ok();var x=document.createElement('script');x.src='https://static.line-scdn.net/liff/edge/2/sdk.js';x.onload=ok;x.onerror=function(){no(new Error('LIFF SDK 載入失敗'));};document.head.appendChild(x);})
+      .then(function(){return liff.init({liffId:LIFF_ID});}).then(function(){return true;});
+    return liffReady;
+  }
+  function lineProfile(){return liff.getProfile().then(function(p){return {id:'line-'+p.userId,name:p.displayName,via:'line'};});}
+  document.getElementById('loginLine').addEventListener('click',function(){
+    if(!LIFF_ID){doLogin({id:'line-demo',name:'LINE 使用者（示範）',via:'line'});return;}
+    loginErr('正在連到 LINE…');
+    liffInit().then(function(){
+      if(liff.isLoggedIn())return lineProfile().then(doLogin);
+      /* 跳去 LINE 授權，回來後自動完成登入和收藏 */
+      try{sessionStorage.setItem('aiwo-line-pending',lid||'1');if(lid)sessionStorage.setItem('aiwo-lid',lid);}catch(e){}
+      liff.login({redirectUri:location.href.split('#')[0]});
+    }).catch(function(e){console.warn(e);loginErr('LINE 登入沒有成功，請再試一次，或改用手機號碼。');});
+  });
+  /* 從 LINE 授權回來、或在 LINE 裡打開：自動接上 */
+  (function(){
+    if(!LIFF_ID)return;var pend=null;try{pend=sessionStorage.getItem('aiwo-line-pending');}catch(e){}
+    var inLine=/Line\//i.test(navigator.userAgent);
+    if(!pend&&!(USER&&USER.via==='line')&&!inLine)return;
+    liffInit().then(function(){
+      if(!liff.isLoggedIn())return;
+      try{sessionStorage.removeItem('aiwo-line-pending');}catch(e){}
+      return lineProfile().then(function(u){if(USER&&USER.id===u.id){return syncRemote();}if(pend||inLine)return doLogin(u);});
+    }).catch(function(e){console.warn('LIFF 初始化失敗',e);});
+  })();
+
   document.getElementById('loginTel').addEventListener('click',function(){
     var v=(document.getElementById('telInput').value||'').replace(/\D/g,'');
-    if(!/^09\d{8}$/.test(v)){document.getElementById('loginErr').textContent='請輸入 09 開頭的 10 碼手機號碼';return;}
+    if(!/^09\d{8}$/.test(v)){loginErr('請輸入 09 開頭的 10 碼手機號碼');return;}
     doLogin({id:'tel-'+v,name:v.slice(0,4)+'***'+v.slice(7),via:'tel'});
   });
   document.getElementById('loginClose').addEventListener('click',closeLogin);
   loginSheet.addEventListener('click',function(e){if(e.target===loginSheet)closeLogin();});
+  if(USER)syncRemote();
   claim.addEventListener('click',function(){if(claimed||!lid)return;if(!USER){openLogin();return;}claimed=true;LS.lids[key]={card:drawn.name,t:Date.now()};LS.lids[key+'+2']={card:drawn.name,t:Date.now()};LS.lids[key+'+3']={card:drawn.name,t:Date.now()};/* 掃一片杯蓋得 3 點 */save();have=Object.keys(LS.lids).length;award(false);draw();claimUI();renderMuseum();});
   (function(){var bar=document.getElementById('lidbar'),hint=document.getElementById('drawHint');
     if(lid){bar.innerHTML='杯蓋 <b>No.'+lid+'</b>';document.querySelector('.front .serial').textContent='No.'+lid+'/1000';document.querySelector('.back .from').textContent='這張卡綁在愛我杯走 No.'+lid+' 上。蓋子是用洗到退休的循環杯做的。';}
@@ -1055,7 +1218,7 @@ a.link{color:var(--wine);font-size:14px}
   document.getElementById('scanClose').addEventListener('click',function(){sheet.hidden=true;});
   sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.hidden=true;});
   ['scanCam','scanPick'].forEach(function(id){var inp=document.getElementById(id);inp.addEventListener('change',function(){sheet.hidden=true;if(inp.files&&inp.files[0]){scanTarget.scrollIntoView({block:'center'});scanFile(inp.files[0],scanTarget);}inp.value='';});});
-  document.getElementById('resetDemo').addEventListener('click',function(){LS={lids:{},votes:{},redeemed:{},balls:[],bats:[]};save();try{sessionStorage.removeItem('aiwo-lid');}catch(e){}location.hash='';location.reload();});
+  document.getElementById('resetDemo').addEventListener('click',function(){clearTimeout(pushT);aiwoWipe();if(LIFF_ID&&window.liff&&liff.isLoggedIn&&liff.isLoggedIn()){try{liff.logout();}catch(e){}}setTimeout(function(){location.replace(location.pathname);},300);});
   var bviewer=document.getElementById('bviewer'),bspin=document.getElementById('bspin'),brx=0,bry=0,bdown=null,bmoved=false,bbase=0;
   function bset(){bspin.style.transform='rotateX('+brx+'deg) rotateY('+(bbase+bry)+'deg)';}
   var b3={ok:false};
