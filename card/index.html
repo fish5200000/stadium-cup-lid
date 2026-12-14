@@ -914,13 +914,15 @@ a.link{color:var(--wine);font-size:14px}
   /* ---- 帳號：登入後，收藏和點數記在這個帳號底下 ---- */
   var USER=null;try{USER=JSON.parse(localStorage.getItem('aiwo-user')||'null');}catch(e){USER=null;}
   var LSKEY=USER&&USER.id?'aiwo-v2@'+USER.id:'aiwo-v2';
-  var LS={};try{LS=JSON.parse(localStorage.getItem(LSKEY)||'{}')||{};}catch(e){LS={};}
+  /* 沒登入時不讀、也不存任何紀錄：點數一律從 0 開始，登入後才顯示自己帳號的點數 */
+  var LS={};if(USER&&USER.id){try{LS=JSON.parse(localStorage.getItem(LSKEY)||'{}')||{};}catch(e){LS={};}}
+  try{localStorage.removeItem('aiwo-v2');}catch(e){}
   LS.lids=LS.lids||{};LS.votes=LS.votes||{};LS.redeemed=LS.redeemed||{};LS.balls=LS.balls||[];LS.bats=LS.bats||[];LS.bats=LS.bats.map(function(n){return n==='館藏簽名球棒'?'職棒5年開幕戰王貞治簽名球棒':n;});
   function tpeDay(t){return new Date((t||Date.now())+8*3600e3).toISOString().slice(0,10);}
   var today=tpeDay();
   /* 舊紀錄（只有杯蓋編號）換成「杯蓋編號|日期」 */
   Object.keys(LS.lids).forEach(function(k){if(k.indexOf('|')<0){var v=LS.lids[k];LS.lids[k+'|'+tpeDay(v.t)]=v;delete LS.lids[k];if(LS.votes[k]){LS.votes[k+'|'+tpeDay(v.t)]=LS.votes[k];delete LS.votes[k];}}});
-  function save(){try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}try{pushRemote();}catch(e){}}
+  function save(){if(!USER)return;try{localStorage.setItem(LSKEY,JSON.stringify(LS));}catch(e){}try{pushRemote();}catch(e){}}
   function fnv(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
   function ck(n){var c=fnv('aiwo|'+n+'|cup').toString(36);c=('0000'+c).slice(-4);return c;}
   /* iPhone（Safari、LINE）常把舊分頁直接叫回來、或只改網址 # 後面不重新載入：遇到新的杯蓋碼、跨日或從快取回來，就整頁重新載入 */
@@ -1133,8 +1135,8 @@ a.link{color:var(--wine);font-size:14px}
   function doLogin(u){
     var ak='aiwo-v2@'+u.id,acc=null;
     try{var got=localStorage.getItem(ak);
-      /* 第一次在這支手機登入：把這支手機上原本的紀錄併進帳號 */
-      if(got)acc=loadLS(ak);else localStorage.setItem(ak,JSON.stringify(LS));
+      /* 只用這個帳號自己的紀錄（手機上的 + 試算表上的），不把登入前瀏覽的紀錄併進來 */
+      acc=got?loadLS(ak):norm({});
       localStorage.setItem('aiwo-user',JSON.stringify(u));}catch(e){}
     USER=u;LSKEY=ak;if(acc)LS=acc;
     closeLogin();refresh();
@@ -1145,7 +1147,7 @@ a.link{color:var(--wine);font-size:14px}
   }
   function doLogout(){try{localStorage.removeItem('aiwo-user');}catch(e){}
     if(LIFF_ID&&window.liff&&liff.isLoggedIn&&liff.isLoggedIn()){try{liff.logout();}catch(e){}}
-    USER=null;LSKEY='aiwo-v2';LS=loadLS('aiwo-v2');refresh();}
+    USER=null;LSKEY='aiwo-v2';LS=norm({});refresh();}
 
   /* ---- LINE（LIFF） ---- */
   var liffReady=null;
